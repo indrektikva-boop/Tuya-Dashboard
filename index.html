@@ -47,10 +47,7 @@ h1 {
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(200px, 1fr)
-    );
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 16px;
 }
 
@@ -121,6 +118,11 @@ button:hover {
     opacity: 0.85;
 }
 
+button:focus-visible {
+    outline: 3px solid #2879c7;
+    outline-offset: 2px;
+}
+
 .chart-container {
     width: 100%;
     height: 380px;
@@ -155,10 +157,7 @@ canvas {
 
 .statistics {
     display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(180px, 1fr)
-    );
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 16px;
 }
 
@@ -184,6 +183,7 @@ canvas {
     margin-top: 25px;
     color: var(--muted);
     font-size: 14px;
+    line-height: 1.8;
 }
 
 .error {
@@ -232,30 +232,22 @@ canvas {
 
         <div class="card">
             <h2>Sisetemperatuur</h2>
-            <div class="value indoor" id="temperature">
-                -- °C
-            </div>
+            <div class="value indoor" id="temperature">-- °C</div>
         </div>
 
         <div class="card">
             <h2>Välistemperatuur</h2>
-            <div class="value outdoor" id="outdoor">
-                -- °C
-            </div>
+            <div class="value outdoor" id="outdoor">-- °C</div>
         </div>
 
         <div class="card">
             <h2>Õhuniiskus</h2>
-            <div class="value" id="humidity">
-                -- %
-            </div>
+            <div class="value" id="humidity">-- %</div>
         </div>
 
         <div class="card">
             <h2>Aku</h2>
-            <div class="value" id="battery">
-                -- %
-            </div>
+            <div class="value" id="battery">-- %</div>
         </div>
 
     </div>
@@ -287,9 +279,11 @@ canvas {
         </div>
 
         <div class="chart-container">
-            <canvas id="temperatureChart"
-                    aria-label="Sise- ja välistemperatuuri graafik"
-                    role="img"></canvas>
+            <canvas
+                id="temperatureChart"
+                aria-label="Sise- ja välistemperatuuri graafik"
+                role="img">
+            </canvas>
         </div>
 
         <div class="legend">
@@ -318,54 +312,42 @@ canvas {
                 <div class="stat-label">
                     Keskmine sisetemperatuur
                 </div>
-                <div class="stat-value" id="avgIndoor">
-                    --
-                </div>
+                <div class="stat-value" id="avgIndoor">--</div>
             </div>
 
             <div class="stat">
                 <div class="stat-label">
                     Minimaalne sisetemperatuur
                 </div>
-                <div class="stat-value" id="minIndoor">
-                    --
-                </div>
+                <div class="stat-value" id="minIndoor">--</div>
             </div>
 
             <div class="stat">
                 <div class="stat-label">
                     Maksimaalne sisetemperatuur
                 </div>
-                <div class="stat-value" id="maxIndoor">
-                    --
-                </div>
+                <div class="stat-value" id="maxIndoor">--</div>
             </div>
 
             <div class="stat">
                 <div class="stat-label">
                     Keskmine välistemperatuur
                 </div>
-                <div class="stat-value" id="avgOutdoor">
-                    --
-                </div>
+                <div class="stat-value" id="avgOutdoor">--</div>
             </div>
 
             <div class="stat">
                 <div class="stat-label">
                     Sise- ja välistemperatuuri keskmine erinevus
                 </div>
-                <div class="stat-value" id="difference">
-                    --
-                </div>
+                <div class="stat-value" id="difference">--</div>
             </div>
 
             <div class="stat">
                 <div class="stat-label">
                     Mõõtmiste arv
                 </div>
-                <div class="stat-value" id="count">
-                    0
-                </div>
+                <div class="stat-value" id="count">0</div>
             </div>
 
         </div>
@@ -374,10 +356,20 @@ canvas {
 
     <div class="info">
         Viimane mõõtmine:
-        <span id="updated">Laadin andmeid...</span>
+        <span id="updated" aria-live="polite">
+            Laadin andmeid...
+        </span>
+
         <br><br>
-        Andmeallikad: Tuya Cloud API ja Open-Meteo
+
+        <span id="dataStatus" aria-live="polite"></span>
+
         <br>
+
+        Andmeallikad: Tuya Cloud API ja Open-Meteo
+
+        <br>
+
         Mõõtmised uuenevad ligikaudu kord tunnis.
     </div>
 
@@ -392,11 +384,15 @@ canvas {
 
 const FIRST_YEAR = 2026;
 
-let measurements = [];
-let selectedHours = 24;
+const DATA_DIRECTORY = "data";
+
+const TIMEZONE = "Europe/Tallinn";
 
 const indoorColor = "#ef6c35";
 const outdoorColor = "#2784d6";
+
+let measurements = [];
+let selectedHours = 24;
 
 
 // ============================================================
@@ -404,43 +400,69 @@ const outdoorColor = "#2784d6";
 // ============================================================
 
 function parseCSV(text) {
+
     const rows = [];
+
     let row = [];
     let field = "";
     let quoted = false;
 
     for (let i = 0; i < text.length; i++) {
+
         const ch = text[i];
 
         if (ch === '"') {
+
             if (quoted && text[i + 1] === '"') {
                 field += '"';
                 i++;
             } else {
                 quoted = !quoted;
             }
+
         } else if (ch === "," && !quoted) {
+
             row.push(field);
             field = "";
+
         } else if ((ch === "\n" || ch === "\r") && !quoted) {
-            if (ch === "\r" && text[i + 1] === "\n") i++;
+
+            if (ch === "\r" && text[i + 1] === "\n") {
+                i++;
+            }
+
             row.push(field);
-            if (row.some(value => value !== "")) rows.push(row);
+
+            if (row.some(value => value !== "")) {
+                rows.push(row);
+            }
+
             row = [];
             field = "";
+
         } else {
+
             field += ch;
+
         }
     }
 
     row.push(field);
-    if (row.some(value => value !== "")) rows.push(row);
 
-    if (rows.length < 2) return [];
+    if (row.some(value => value !== "")) {
+        rows.push(row);
+    }
 
-    const headers = rows[0].map(x => x.trim().replace(/^\uFEFF/, ""));
+    if (rows.length < 2) {
+        return [];
+    }
+
+    const headers = rows[0].map(
+        value => value.trim().replace(/^\uFEFF/, "")
+    );
 
     return rows.slice(1).map(values => {
+
         const obj = {};
 
         headers.forEach((header, index) => {
@@ -453,27 +475,45 @@ function parseCSV(text) {
 
 
 // ============================================================
-// VÄÄRTUSTE TEISENDAMINE
+// NUMBRITE TEISENDAMINE
 // ============================================================
 
 function numberOrNull(value) {
-    if (value === null || value === undefined) return null;
 
-    const text = String(value).trim().replace(",", ".");
+    if (value === null || value === undefined) {
+        return null;
+    }
 
-    if (text === "") return null;
+    const text = String(value)
+        .trim()
+        .replace(",", ".");
+
+    if (text === "") {
+        return null;
+    }
 
     const number = Number(text);
 
     return Number.isFinite(number) ? number : null;
 }
 
+
+// ============================================================
+// KUUPÄEVA PARSIMINE
+// ============================================================
+
 function parseDate(value) {
+
+    // CSV formaat: 2026-12-12 19:15:00
+    // Aeg on Eesti kohalik aeg.
+
     const match = String(value).trim().match(
-        /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/
+        /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/
     );
 
-    if (!match) return null;
+    if (!match) {
+        return null;
+    }
 
     const year = Number(match[1]);
     const month = Number(match[2]);
@@ -485,17 +525,24 @@ function parseDate(value) {
     if (
         month < 1 || month > 12 ||
         day < 1 || day > 31 ||
-        hour > 23 || minute > 59 || second > 59
+        hour > 23 ||
+        minute > 59 ||
+        second > 59
     ) {
         return null;
     }
 
     const utcGuess = Date.UTC(
-        year, month - 1, day, hour, minute, second
+        year,
+        month - 1,
+        day,
+        hour,
+        minute,
+        second
     );
 
     const formatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Tallinn",
+        timeZone: TIMEZONE,
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -506,10 +553,15 @@ function parseDate(value) {
     });
 
     function localParts(timestamp) {
+
         const parts = Object.fromEntries(
-            formatter.formatToParts(new Date(timestamp))
-                .filter(p => p.type !== "literal")
-                .map(p => [p.type, Number(p.value)])
+            formatter
+                .formatToParts(new Date(timestamp))
+                .filter(part => part.type !== "literal")
+                .map(part => [
+                    part.type,
+                    Number(part.value)
+                ])
         );
 
         return Date.UTC(
@@ -523,26 +575,39 @@ function parseDate(value) {
     }
 
     let result = utcGuess - 2 * 3600000;
+
     result += utcGuess - localParts(result);
 
     const date = new Date(result);
 
-    return Number.isFinite(date.getTime()) ? date : null;
+    return Number.isFinite(date.getTime())
+        ? date
+        : null;
 }
 
+
+// ============================================================
+// VORMINDAMINE
+// ============================================================
+
 function formatTemperature(value) {
+
     return value === null
         ? "-- °C"
         : value.toFixed(1) + " °C";
 }
 
 function formatPercent(value) {
-    return value === null ? "-- %" : value + " %";
+
+    return value === null
+        ? "-- %"
+        : value.toFixed(0) + " %";
 }
 
 function formatDate(date) {
+
     return new Intl.DateTimeFormat("et-EE", {
-        timeZone: "Europe/Tallinn",
+        timeZone: TIMEZONE,
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -557,56 +622,139 @@ function formatDate(date) {
 // ============================================================
 
 async function loadMeasurements() {
-    const currentYear = new Date().getFullYear();
+
+    const currentYear = Number(
+        new Intl.DateTimeFormat("en-GB", {
+            timeZone: TIMEZONE,
+            year: "numeric"
+        }).format(new Date())
+    );
+
     const allRows = [];
 
-    for (let year = FIRST_YEAR; year <= currentYear; year++) {
-        const url = `data/${year}.csv?v=${Date.now()}`;
+    let loadedFiles = 0;
+    let failedFiles = 0;
+
+    for (
+        let year = FIRST_YEAR;
+        year <= currentYear;
+        year++
+    ) {
+
+        const url =
+            `${DATA_DIRECTORY}/${year}.csv?v=${Date.now()}`;
 
         try {
+
             const response = await fetch(url, {
                 cache: "no-store"
             });
 
-            if (response.status === 404) continue;
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+            if (response.status === 404) {
+                continue;
             }
 
-            const textit response.text();
+            if (!response.ok) {
+                throw new Error(
+                    `HTTP ${response.status}`
+                );
+            }
+
+            const text = await response.text();
+
             const rows = parseCSV(text);
 
-            for (const row of rows) {
-                const date = parseDate(row.MootmiseAeg);
+            loadedFiles++;
 
-                if (!date) continue;
+            for (const row of rows) {
+
+                const date = parseDate(
+                    row.MootmiseAeg
+                );
+
+                if (!date) {
+                    console.warn(
+                        "Vigane mõõtmise kuupäev:",
+                        row.MootmiseAeg
+                    );
+                    continue;
+                }
 
                 allRows.push({
                     date: date,
                     deviceId: row.DeviceID,
-                    temperature: numberOrNull(row.Temperatuur),
-                    humidity: numberOrNull(row.Ohuniiskus),
-                    battery: numberOrNull(row.Aku),
-                    outdoor: numberOrNull(row.ValisTemperatuur)
+                    temperature: numberOrNull(
+                        row.Temperatuur
+                    ),
+                    humidity: numberOrNull(
+                        row.Ohuniiskus
+                    ),
+                    battery: numberOrNull(
+                        row.Aku
+                    ),
+                    outdoor: numberOrNull(
+                        row.ValisTemperatuur
+                    )
                 });
             }
 
         } catch (error) {
-            console.warn(`Faili ${year}.csv laadimine ebaõnnestus:`, error);
+
+            failedFiles++;
+
+            console.error(
+                `Faili ${year}.csv laadimine ebaõnnestus:`,
+                error
+            );
         }
     }
 
-    allRows.sort((a, b) => a.date - b.date);
+    // Kui võrguühendus ebaõnnestub, säilitame
+    // varem edukalt laaditud mõõtmised.
+
+    if (failedFiles > 0 && allRows.length === 0) {
+
+        document.getElementById("dataStatus").textContent =
+            "Hoiatus: mõõtmisfailide laadimine ebaõnnestus.";
+
+        document.getElementById("dataStatus")
+            .classList.add("error");
+
+        return;
+    }
+
+    allRows.sort(
+        (a, b) => a.date.getTime() - b.date.getTime()
+    );
 
     measurements = allRows;
 
+    const statusElement =
+        document.getElementById("dataStatus");
+
+    statusElement.classList.remove("error");
+
     if (measurements.length === 0) {
+
         document.getElementById("updated").textContent =
             "Mõõtmisandmeid ei leitud.";
 
-        document.getElementById("updated").classList.add("error");
+        statusElement.textContent =
+            "Kontrolli, kas Tuya-Dashboard/data/2026.csv on olemas.";
+
+        updateDashboard();
+
         return;
+    }
+
+    statusElement.textContent =
+        `Laaditud ${measurements.length} mõõtmist ` +
+        `${loadedFiles} CSV-failist.`;
+
+    if (failedFiles > 0) {
+        statusElement.textContent +=
+            " Osa failide laadimine ebaõnnestus.";
+        statusElement.classList.add("error");
     }
 
     updateDashboard();
@@ -614,11 +762,30 @@ async function loadMeasurements() {
 
 
 // ============================================================
-// KAARDID
+// KAARTIDE UUENDAMINE
 // ============================================================
 
 function updateCards() {
-    const last = measurements[measurements.length - 1];
+
+    if (measurements.length === 0) {
+
+        document.getElementById("temperature").textContent =
+            "-- °C";
+
+        document.getElementById("outdoor").textContent =
+            "-- °C";
+
+        document.getElementById("humidity").textContent =
+            "-- %";
+
+        document.getElementById("battery").textContent =
+            "-- %";
+
+        return;
+    }
+
+    const last =
+        measurements[measurements.length - 1];
 
     document.getElementById("temperature").textContent =
         formatTemperature(last.temperature);
@@ -634,8 +801,6 @@ function updateCards() {
 
     document.getElementById("updated").textContent =
         formatDate(last.date);
-
-    document.getElementById("updated").classList.remove("error");
 }
 
 
@@ -644,11 +809,13 @@ function updateCards() {
 // ============================================================
 
 function getFilteredData() {
+
     if (selectedHours === "all") {
         return measurements;
     }
 
-    const cutoff = Date.now() - selectedHours * 3600000;
+    const cutoff =
+        Date.now() - selectedHours * 3600000;
 
     return measurements.filter(
         row => row.date.getTime() >= cutoff
@@ -661,52 +828,71 @@ function getFilteredData() {
 // ============================================================
 
 function calculateStats(data) {
+
     const indoor = data
-        .map(x => x.temperature)
-        .filter(x => x !== null);
+        .map(row => row.temperature)
+        .filter(value => value !== null);
 
     const outdoor = data
-        .map(x => x.outdoor)
-        .filter(x => x !== null);
+        .map(row => row.outdoor)
+        .filter(value => value !== null);
 
     function average(values) {
-        if (!values.length) return null;
 
-        return values.reduce((a, b) => a + b, 0) /
-            values.length;
+        if (!values.length) {
+            return null;
+        }
+
+        return values.reduce(
+            (sum, value) => sum + value,
+            0
+        ) / values.length;
     }
 
     function minimum(values) {
-        return values.length ? Math.min(...values) : null;
+        return values.length
+            ? Math.min(...values)
+            : null;
     }
 
     function maximum(values) {
-        return values.length ? Math.max(...values) : null;
+        return values.length
+            ? Math.max(...values)
+            : null;
     }
 
-    const avgIndoor = average(indoor);
-    const avgOutdoor = average(outdoor);
-
     const pairedDifferences = data
-        .filter(x => x.temperature !== null && x.outdoor !== null)
-        .map(x => x.temperature - x.outdoor);
+        .filter(
+            row =>
+                row.temperature !== null &&
+                row.outdoor !== null
+        )
+        .map(
+            row => row.temperature - row.outdoor
+        );
 
-    const difference = average(pairedDifferences);
+    const stats = {
+        avgIndoor: average(indoor),
+        minIndoor: minimum(indoor),
+        maxIndoor: maximum(indoor),
+        avgOutdoor: average(outdoor),
+        difference: average(pairedDifferences)
+    };
 
     document.getElementById("avgIndoor").textContent =
-        formatTemperature(avgIndoor);
+        formatTemperature(stats.avgIndoor);
 
     document.getElementById("minIndoor").textContent =
-        formatTemperature(minimum(indoor));
+        formatTemperature(stats.minIndoor);
 
     document.getElementById("maxIndoor").textContent =
-        formatTemperature(maximum(indoor));
+        formatTemperature(stats.maxIndoor);
 
     document.getElementById("avgOutdoor").textContent =
-        formatTemperature(avgOutdoor);
+        formatTemperature(stats.avgOutdoor);
 
     document.getElementById("difference").textContent =
-        formatTemperature(difference);
+        formatTemperature(stats.difference);
 
     document.getElementById("count").textContent =
         data.length.toLocaleString("et-EE");
@@ -718,10 +904,17 @@ function calculateStats(data) {
 // ============================================================
 
 function drawChart(data) {
-    const canvas = document.getElementById("temperatureChart");
+
+    const canvas =
+        document.getElementById("temperatureChart");
+
     const container = canvas.parentElement;
 
-    const width = Math.max(300, container.clientWidth);
+    const width = Math.max(
+        300,
+        container.clientWidth
+    );
+
     const height = container.clientHeight;
 
     const dpr = window.devicePixelRatio || 1;
@@ -730,8 +923,8 @@ function drawChart(data) {
     canvas.height = Math.round(height * dpr);
 
     const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
 
+    ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, height);
 
     const padding = {
@@ -741,45 +934,77 @@ function drawChart(data) {
         bottom: 55
     };
 
-    const plotWidth = width - padding.left - padding.right;
-    const plotHeight = height - padding.top - padding.bottom;
+    const plotWidth =
+        width - padding.left - padding.right;
+
+    const plotHeight =
+        height - padding.top - padding.bottom;
 
     if (!data.length) {
+
         ctx.fillStyle = "#65758b";
         ctx.font = "15px Arial";
         ctx.textAlign = "center";
+
         ctx.fillText(
             "Valitud perioodil mõõtmised puuduvad.",
             width / 2,
             height / 2
         );
+
         return;
     }
 
-    const values = data.flatMap(row =>
-        [row.temperature, row.outdoor]
-    ).filter(value => value !== null);
+    const values = data
+        .flatMap(row => [
+            row.temperature,
+            row.outdoor
+        ])
+        .filter(value => value !== null);
 
-    if (!values.length) return;
+    if (!values.length) {
+        return;
+    }
 
-    let minY = Math.floor(Math.min(...values) - 1);
-    let maxY = Math.ceil(Math.max(...values) + 1);
+    let minY = Math.floor(
+        Math.min(...values) - 1
+    );
 
-    if (maxY <= minY) maxY = minY + 2;
+    let maxY = Math.ceil(
+        Math.max(...values) + 1
+    );
 
-    const minTime = data[0].date.getTime();
-    const maxTime = data[data.length - 1].date.getTime();
+    if (maxY <= minY) {
+        maxY = minY + 2;
+    }
 
-    const timeRange = Math.max(maxTime - minTime, 1);
+    const minTime =
+        data[0].date.getTime();
+
+    const maxTime =
+        data[data.length - 1].date.getTime();
+
+    const timeRange = Math.max(
+        maxTime - minTime,
+        1
+    );
 
     function xPosition(date) {
+
         return padding.left +
-            ((date.getTime() - minTime) / timeRange) * plotWidth;
+            (
+                (date.getTime() - minTime) /
+                timeRange
+            ) * plotWidth;
     }
 
     function yPosition(value) {
+
         return padding.top +
-            ((maxY - value) / (maxY - minY)) * plotHeight;
+            (
+                (maxY - value) /
+                (maxY - minY)
+            ) * plotHeight;
     }
 
     // Horisontaalsed abijooned
@@ -788,7 +1013,10 @@ function drawChart(data) {
     ctx.textAlign = "right";
 
     for (let i = 0; i <= 5; i++) {
-        const value = minY + (maxY - minY) * i / 5;
+
+        const value =
+            minY + (maxY - minY) * i / 5;
+
         const y = yPosition(value);
 
         ctx.strokeStyle = "#e4eaf2";
@@ -800,6 +1028,7 @@ function drawChart(data) {
         ctx.stroke();
 
         ctx.fillStyle = "#65758b";
+
         ctx.fillText(
             value.toFixed(1) + "°",
             padding.left - 8,
@@ -815,18 +1044,26 @@ function drawChart(data) {
     const tickCount = width < 500 ? 3 : 5;
 
     for (let i = 0; i < tickCount; i++) {
-        const ratio = i / (tickCount - 1);
-        const timestamp = minTime + ratio * timeRange;
 
-        const x = padding.left + ratio * plotWidth;
+        const ratio =
+            i / (tickCount - 1);
 
-        const label = new Intl.DateTimeFormat("et-EE", {
-            timeZone: "Europe/Tallinn",
-            day: "2-digit",
-            month: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit"
-        }).format(new Date(timestamp));
+        const timestamp =
+            minTime + ratio * timeRange;
+
+        const x =
+            padding.left + ratio * plotWidth;
+
+        const label = new Intl.DateTimeFormat(
+            "et-EE",
+            {
+                timeZone: TIMEZONE,
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            }
+        ).format(new Date(timestamp));
 
         ctx.fillText(
             label,
@@ -838,7 +1075,9 @@ function drawChart(data) {
     // Temperatuurijooned
 
     function drawLine(field, color) {
+
         ctx.beginPath();
+
         ctx.strokeStyle = color;
         ctx.lineWidth = 2.5;
         ctx.lineJoin = "round";
@@ -847,6 +1086,7 @@ function drawChart(data) {
         let started = false;
 
         data.forEach(row => {
+
             const value = row[field];
 
             if (value === null) {
@@ -867,9 +1107,15 @@ function drawChart(data) {
 
         ctx.stroke();
 
-        // Üksiku mõõtmise korral kuvame punkti.
-        if (data.length === 1 && data[0][field] !== null) {
+        // Üksiku mõõtmise korral näitame punkti.
+
+        if (
+            data.length === 1 &&
+            data[0][field] !== null
+        ) {
+
             ctx.beginPath();
+
             ctx.arc(
                 xPosition(data[0].date),
                 yPosition(data[0][field]),
@@ -877,6 +1123,7 @@ function drawChart(data) {
                 0,
                 Math.PI * 2
             );
+
             ctx.fillStyle = color;
             ctx.fill();
         }
@@ -892,36 +1139,42 @@ function drawChart(data) {
 // ============================================================
 
 function updateDashboard() {
-    if (!measurements.length) return;
 
     updateCards();
 
     const filtered = getFilteredData();
 
     calculateStats(filtered);
+
     drawChart(filtered);
 }
 
 
 // ============================================================
-// NUPUD
+// PERIOODINUPUD
 // ============================================================
 
-document.querySelectorAll("[data-hours]").forEach(button => {
-    button.addEventListener("click", () => {
-        document.querySelectorAll("[data-hours]").forEach(
-            item => item.classList.remove("active")
-        );
+document.querySelectorAll("[data-hours]").forEach(
+    button => {
 
-        button.classList.add("active");
+        button.addEventListener("click", () => {
 
-        selectedHours = button.dataset.hours === "all"
-            ? "all"
-            : Number(button.dataset.hours);
+            document.querySelectorAll("[data-hours]")
+                .forEach(item => {
+                    item.classList.remove("active");
+                });
 
-        updateDashboard();
-    });
-});
+            button.classList.add("active");
+
+            selectedHours =
+                button.dataset.hours === "all"
+                    ? "all"
+                    : Number(button.dataset.hours);
+
+            updateDashboard();
+        });
+    }
+);
 
 
 // ============================================================
@@ -934,10 +1187,12 @@ window.addEventListener("resize", () => {
     updateDashboard();
 });
 
-// Kontrollime uusi andmeid iga 5 minuti järel.
-// See ei käivita Tuya API päringut, vaid loeb CSV-failid uuesti.
+// Uuendame CSV-andmeid iga 5 minuti järel.
 
-setInterval(loadMeasurements, 5 * 60 * 1000);
+setInterval(
+    loadMeasurements,
+    5 * 60 * 1000
+);
 
 </script>
 
