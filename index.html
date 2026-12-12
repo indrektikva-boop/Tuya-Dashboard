@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuya temperatuuride ülevaade</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            margin: 0;
+            padding: 20px;
+            color: #243247;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 3px 10px #00000012;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            color: #65758b;
+        }
+
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .info {
+            text-align: center;
+            margin-top: 30px;
+            color: #65758b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🌡️ Pärnu temperatuuride ülevaade</h1>
+
+        <div class="cards">
+            <div class="card">
+                <h2>Sisetemperatuur</h2>
+                <div class="value" id="temperature">-- °C</div>
+            </div>
+
+            <div class="card">
+                <h2>Välistemperatuur</h2>
+                <div class="value" id="outdoor">-- °C</div>
+            </div>
+
+            <div class="card">
+                <h2>Õhuniiskus</h2>
+                <div class="value" id="humidity">-- %</div>
+            </div>
+
+            <div class="card">
+                <h2>Aku</h2>
+                <div class="value" id="battery">-- %</div>
+            </div>
+        </div>
+
+        <div class="info">
+            Viimane mõõtmine: <span id="updated">Andmed puuduvad</span>
+        </div>
+    </div>
+</body>
+</html>
