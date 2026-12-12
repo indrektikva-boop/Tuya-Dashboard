@@ -469,11 +469,7 @@ function numberOrNull(value) {
 }
 
 function parseDate(value) {
-    // CSV kuupäevad on Europe/Tallinn kohalikus ajas.
-    // Lisame ajatsooninihke, et filtreerimine toimiks
-    // ka teistes ajatsoonides asuvates brauserites.
-
-    const match = String(value).match(
+    const match = String(value).trim().match(
         /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/
     );
 
@@ -486,18 +482,17 @@ function parseDate(value) {
     const minute = Number(match[5]);
     const second = Number(match[6]);
 
-    // Leiame Eesti kohaliku aja UTC vaste.
-    // Kasutame esmalt standardaja hinnangut ja seejärel
-    // Intl.DateTimeFormat abil tegelikku ajavööndi nihet.
-    const utcGuess = Date.UTC(
-        year, month - 1, day, hour, minute, second
-    );
-
     if (
         month < 1 || month > 12 ||
         day < 1 || day > 31 ||
         hour > 23 || minute > 59 || second > 59
-    ) return null;
+    ) {
+        return null;
+    }
+
+    const utcGuess = Date.UTC(
+        year, month - 1, day, hour, minute, second
+    );
 
     const formatter = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Europe/Tallinn",
