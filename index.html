@@ -129,7 +129,7 @@ function drawChart(data){
  const {ctx,width,height}=setupCanvas("temperatureChart"),p={left:55,right:62,top:25,bottom:55};
  if(!data.length){emptyChart(ctx,width,height,"Valitud perioodil mõõtmised puuduvad.");return;}
  const values=data.flatMap(r=>[r.temperature,r.outdoor]).filter(v=>v!==null);if(!values.length){emptyChart(ctx,width,height,"Temperatuuriandmed puuduvad.");return;}
- const minY=Math.floor(Math.min(...values)-1),maxY=Math.max(minY+2,Math.ceil(Math.max(...values)+1)),minT=data[0].date.getTime(),maxT=data.at(-1).date.getTime(),range=Math.max(maxT-minT,1),pw=width-p.left-p.right,ph=height-p.top-p.bottom;
+ const minY=Math.floor(Math.min(...values)-1),maxY=Math.max(minY+2,Math.ceil(Math.max(...values)+1)),minT=selectedHours==="all"?data[0].date.getTime():Date.now()-selectedHours*3600000,maxT=selectedHours==="all"?data.at(-1).date.getTime():Date.now(),range=Math.max(maxT-minT,1),pw=width-p.left-p.right,ph=height-p.top-p.bottom;
  const x=d=>p.left+(d.getTime()-minT)/range*pw,y=v=>p.top+(maxY-v)/(maxY-minY)*ph;
  ctx.font="12px Arial";ctx.textAlign="right";
  for(let i=0;i<=5;i++){const v=minY+(maxY-minY)*i/5,yy=y(v);ctx.strokeStyle="#e4eaf2";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.left,yy);ctx.lineTo(width-p.right,yy);ctx.stroke();ctx.fillStyle="#65758b";ctx.fillText(v.toFixed(1)+"°",p.left-8,yy+4);}
