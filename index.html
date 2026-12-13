@@ -12,7 +12,7 @@
 <body>
 <div class="container">
 <h1>🌡️ Temperatuuride ülevaade</h1>
-<div class="subtitle">Tänav · Tuya temperatuuriseire</div>
+<div class="subtitle">Tuya temperatuuriseire</div>
 <div class="cards">
  <div class="card"><h2>Sisetemperatuur</h2><div class="value indoor" id="temperature">-- °C</div></div>
  <div class="card"><h2>Välistemperatuur</h2><div class="value outdoor" id="outdoor">-- °C</div></div>
@@ -25,7 +25,7 @@
 <button type="button" data-hours="24" class="active">24 tundi</button><button type="button" data-hours="168">7 päeva</button><button type="button" data-hours="720">30 päeva</button><button type="button" data-hours="8760">365 päeva</button><button type="button" data-hours="all">Kogu ajalugu</button>
 </div>
 <div class="chart-container"><canvas id="temperatureChart" aria-label="Sise- ja välistemperatuuri ning päevase elektritarbimise graafik" role="img"></canvas></div>
-<div class="legend"><div class="legend-item"><span class="legend-color" style="background:#ef6c35"></span>Sisetemperatuur</div><div class="legend-item"><span class="legend-color" style="background:#2784d6"></span>Välistemperatuur</div><div class="legend-item"><span class="legend-color" style="background:#36a37b"></span>Elektritarbimine (kWh/päev, parem telg)</div></div>
+<div class="legend"><div class="legend-item"><span class="legend-color" style="background:#ef6c35"></span>Sisetemperatuur</div><div class="legend-item"><span class="legend-color" style="background:#2784d6"></span>Välistemperatuur</div><div class="legend-item"><span class="legend-color" style="background:#36a37b;height:10px"></span>Elektritarbimine (kWh/päev, tulbad, parem telg)</div></div>
 <p class="muted">Elektritarbimine kuvatakse ainult nende päevade kohta, mille CSV-andmed on olemas. Parempoolne telg on kWh/päev.</p>
 </div>
 <div class="panel"><h2>Valitud perioodi statistika</h2><div class="statistics">
@@ -136,8 +136,8 @@ function drawChart(data){
  ctx.textAlign="center";ctx.fillStyle="#65758b";const n=width<500?3:5;
  for(let i=0;i<n;i++){const r=i/(n-1),stamp=minT+r*range;ctx.fillText(new Intl.DateTimeFormat("et-EE",{timeZone:TIMEZONE,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(stamp)),p.left+r*pw,height-20);}
  function line(field,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";let started=false;data.forEach(r=>{const v=r[field];if(v===null){started=false;return;}if(!started){ctx.moveTo(x(r.date),y(v));started=true;}else ctx.lineTo(x(r.date),y(v));});ctx.stroke();if(data.length===1&&data[0][field]!==null){ctx.beginPath();ctx.arc(x(data[0].date),y(data[0][field]),4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}}
- line("temperature",indoorColor);line("outdoor",outdoorColor);
  drawEnergyOverlay(ctx,data,p,width,height,minT,maxT,x);
+ line("temperature",indoorColor);line("outdoor",outdoorColor);
 }
 // Päevane elektritarbimine temperatuurigraafikul, eraldi parempoolsel teljel.
 function drawEnergyOverlay(ctx,temperatureData,p,width,height,minT,maxT,xPosition){
@@ -149,27 +149,28 @@ function drawEnergyOverlay(ctx,temperatureData,p,width,height,minT,maxT,xPositio
    if(date)points.push({date,value:row.total});
   }
  }
- points.sort((a,b)=>a.date-b.date);
- const visible=points.filter(r=>r.date.getTime()>=minT&&r.date.getTime()<=maxT);
+ const dayMs=86400000;
+ const visible=points.filter(r=>r.date.getTime()+dayMs/2>=minT&&r.date.getTime()-dayMs/2<=maxT);
  if(!visible.length)return;
  const maxEnergy=Math.max(1,...visible.map(r=>r.value))*1.1;
  const ph=height-p.top-p.bottom;
  const y=v=>p.top+ph-(v/maxEnergy)*ph;
- ctx.font="12px Arial";ctx.textAlign="left";
+ ctx.save();ctx.font="12px Arial";ctx.textAlign="left";
  for(let i=0;i<=4;i++){
   const v=maxEnergy*i/4;
   ctx.fillStyle=energyLineColor;
   ctx.fillText(v.toFixed(1),width-p.right+9,y(v)+4);
  }
- ctx.save();ctx.strokeStyle=energyLineColor;ctx.fillStyle=energyLineColor;ctx.lineWidth=2.5;
- // Päevaseid mõõtmisi ei ühendata üle puuduvate päevade.
- let previous=null;
+ // Üks tulp päevas. Lõikame tulbad joonistusala piiridesse.
+ ctx.beginPath();ctx.rect(p.left,p.top,width-p.left-p.right,ph);ctx.clip();
+ ctx.fillStyle="rgba(54,163,123,0.55)";
+ const plotWidth=width-p.left-p.right;
+ const dayWidth=plotWidth*dayMs/Math.max(maxT-minT,1);
+ const barWidth=Math.max(2,Math.min(dayWidth*0.72,65));
  for(const point of visible){
-  if(previous&&(point.date.getTime()-previous.date.getTime())<=25*3600000){
-   ctx.beginPath();ctx.moveTo(xPosition(previous.date),y(previous.value));ctx.lineTo(xPosition(point.date),y(point.value));ctx.stroke();
-  }
-  ctx.beginPath();ctx.arc(xPosition(point.date),y(point.value),3,0,Math.PI*2);ctx.fill();
-  previous=point;
+  const x=xPosition(point.date)-barWidth/2;
+  const top=y(point.value);
+  ctx.fillRect(x,top,barWidth,p.top+ph-top);
  }
  ctx.restore();
 }
