@@ -1,1200 +1,198 @@
 <!DOCTYPE html>
 <html lang="et">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Pärnu temperatuuride ülevaade</title>
-
+<title>Pärnu temperatuuride ja elektritarbimise ülevaade</title>
 <style>
-:root {
-    --bg: #f3f6fa;
-    --card: #ffffff;
-    --text: #243247;
-    --muted: #65758b;
-    --border: #e4eaf2;
-    --indoor: #ef6c35;
-    --outdoor: #2784d6;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    margin: 0;
-    padding: 20px;
-    color: var(--text);
-}
-
-.container {
-    max-width: 1200px;
-    margin: auto;
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 8px;
-}
-
-.subtitle {
-    text-align: center;
-    color: var(--muted);
-    margin-bottom: 30px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-}
-
-.card {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 24px;
-    text-align: center;
-    box-shadow: 0 3px 12px #00000010;
-}
-
-.card h2 {
-    font-size: 16px;
-    color: var(--muted);
-    margin: 0;
-}
-
-.value {
-    font-size: 36px;
-    font-weight: bold;
-    margin-top: 18px;
-}
-
-.indoor {
-    color: var(--indoor);
-}
-
-.outdoor {
-    color: var(--outdoor);
-}
-
-.panel {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 24px;
-    margin-top: 24px;
-    box-shadow: 0 3px 12px #00000010;
-}
-
-.panel h2 {
-    margin-top: 0;
-}
-
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-button {
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 8px;
-    padding: 10px 16px;
-    cursor: pointer;
-    font-size: 14px;
-    color: var(--text);
-}
-
-button.active {
-    background: #2879c7;
-    color: white;
-    border-color: #2879c7;
-}
-
-button:hover {
-    opacity: 0.85;
-}
-
-button:focus-visible {
-    outline: 3px solid #2879c7;
-    outline-offset: 2px;
-}
-
-.chart-container {
-    width: 100%;
-    height: 380px;
-    position: relative;
-}
-
-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.legend {
-    display: flex;
-    justify-content: center;
-    gap: 24px;
-    flex-wrap: wrap;
-    margin-top: 15px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.legend-color {
-    width: 20px;
-    height: 4px;
-    border-radius: 2px;
-}
-
-.statistics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-}
-
-.stat {
-    background: #f7f9fc;
-    border-radius: 10px;
-    padding: 18px;
-}
-
-.stat-label {
-    font-size: 14px;
-    color: var(--muted);
-}
-
-.stat-value {
-    font-size: 24px;
-    font-weight: bold;
-    margin-top: 10px;
-}
-
-.info {
-    text-align: center;
-    margin-top: 25px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.8;
-}
-
-.error {
-    color: #b42318;
-}
-
-@media (max-width: 600px) {
-    body {
-        padding: 12px;
-    }
-
-    h1 {
-        font-size: 24px;
-    }
-
-    .card {
-        padding: 18px;
-    }
-
-    .value {
-        font-size: 30px;
-    }
-
-    .panel {
-        padding: 15px;
-    }
-
-    .chart-container {
-        height: 300px;
-    }
-}
+:root{--bg:#f3f6fa;--card:#fff;--text:#243247;--muted:#65758b;--border:#e4eaf2;--indoor:#ef6c35;--outdoor:#2784d6;--night:#5267bc;--day:#e7a13b}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:var(--bg);margin:0;padding:20px;color:var(--text)}.container{max-width:1200px;margin:auto}h1{text-align:center;margin-bottom:8px}.subtitle{text-align:center;color:var(--muted);margin-bottom:30px}.cards,.statistics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.card,.panel{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 3px 12px #00000010}.card{text-align:center}.card h2{font-size:16px;color:var(--muted);margin:0}.value{font-size:36px;font-weight:bold;margin-top:18px}.indoor{color:var(--indoor)}.outdoor{color:var(--outdoor)}.panel{margin-top:24px}.panel h2{margin-top:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center}button,select{border:1px solid var(--border);background:white;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px;color:var(--text)}button.active{background:#2879c7;color:#fff;border-color:#2879c7}button:hover{opacity:.85}button:focus-visible,select:focus-visible{outline:3px solid #2879c7;outline-offset:2px}.chart-container{width:100%;height:380px;position:relative}canvas{width:100%;height:100%;display:block}.legend{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:15px}.legend-item{display:flex;align-items:center;gap:8px}.legend-color{width:20px;height:4px;border-radius:2px}.stat{background:#f7f9fc;border-radius:10px;padding:18px}.stat-label{font-size:14px;color:var(--muted)}.stat-value{font-size:24px;font-weight:bold;margin-top:10px}.info{text-align:center;margin-top:25px;color:var(--muted);font-size:14px;line-height:1.8}.error{color:#b42318}.muted{color:var(--muted);font-size:14px}.energy-summary{margin-bottom:18px}.energy-summary .stat-value{font-size:22px}@media(max-width:600px){body{padding:12px}h1{font-size:24px}.card{padding:18px}.value{font-size:30px}.panel{padding:15px}.chart-container{height:300px}}
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
-    <h1>🌡️ Pärnu temperatuuride ülevaade</h1>
-
-    <div class="subtitle">
-        Aia tänav · Tuya temperatuuriseire
-    </div>
-
-    <div class="cards">
-
-        <div class="card">
-            <h2>Sisetemperatuur</h2>
-            <div class="value indoor" id="temperature">-- °C</div>
-        </div>
-
-        <div class="card">
-            <h2>Välistemperatuur</h2>
-            <div class="value outdoor" id="outdoor">-- °C</div>
-        </div>
-
-        <div class="card">
-            <h2>Õhuniiskus</h2>
-            <div class="value" id="humidity">-- %</div>
-        </div>
-
-        <div class="card">
-            <h2>Aku</h2>
-            <div class="value" id="battery">-- %</div>
-        </div>
-
-    </div>
-
-    <div class="panel">
-
-        <h2>Temperatuuride ajalugu</h2>
-
-        <div class="controls">
-            <button type="button" data-hours="24" class="active">
-                24 tundi
-            </button>
-
-            <button type="button" data-hours="168">
-                7 päeva
-            </button>
-
-            <button type="button" data-hours="720">
-                30 päeva
-            </button>
-
-            <button type="button" data-hours="8760">
-                365 päeva
-            </button>
-
-            <button type="button" data-hours="all">
-                Kogu ajalugu
-            </button>
-        </div>
-
-        <div class="chart-container">
-            <canvas
-                id="temperatureChart"
-                aria-label="Sise- ja välistemperatuuri graafik"
-                role="img">
-            </canvas>
-        </div>
-
-        <div class="legend">
-            <div class="legend-item">
-                <span class="legend-color"
-                      style="background:#ef6c35"></span>
-                Sisetemperatuur
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-color"
-                      style="background:#2784d6"></span>
-                Välistemperatuur
-            </div>
-        </div>
-
-    </div>
-
-    <div class="panel">
-
-        <h2>Valitud perioodi statistika</h2>
-
-        <div class="statistics">
-
-            <div class="stat">
-                <div class="stat-label">
-                    Keskmine sisetemperatuur
-                </div>
-                <div class="stat-value" id="avgIndoor">--</div>
-            </div>
-
-            <div class="stat">
-                <div class="stat-label">
-                    Minimaalne sisetemperatuur
-                </div>
-                <div class="stat-value" id="minIndoor">--</div>
-            </div>
-
-            <div class="stat">
-                <div class="stat-label">
-                    Maksimaalne sisetemperatuur
-                </div>
-                <div class="stat-value" id="maxIndoor">--</div>
-            </div>
-
-            <div class="stat">
-                <div class="stat-label">
-                    Keskmine välistemperatuur
-                </div>
-                <div class="stat-value" id="avgOutdoor">--</div>
-            </div>
-
-            <div class="stat">
-                <div class="stat-label">
-                    Sise- ja välistemperatuuri keskmine erinevus
-                </div>
-                <div class="stat-value" id="difference">--</div>
-            </div>
-
-            <div class="stat">
-                <div class="stat-label">
-                    Mõõtmiste arv
-                </div>
-                <div class="stat-value" id="count">0</div>
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="info">
-        Viimane mõõtmine:
-        <span id="updated" aria-live="polite">
-            Laadin andmeid...
-        </span>
-
-        <br><br>
-
-        <span id="dataStatus" aria-live="polite"></span>
-
-        <br>
-
-        Andmeallikad: Tuya Cloud API ja Open-Meteo
-
-        <br>
-
-        Mõõtmised uuenevad ligikaudu kord tunnis.
-    </div>
-
+<h1>🌡️ Pärnu temperatuuride ülevaade</h1>
+<div class="subtitle">Aia tänav · Tuya temperatuuriseire</div>
+<div class="cards">
+ <div class="card"><h2>Sisetemperatuur</h2><div class="value indoor" id="temperature">-- °C</div></div>
+ <div class="card"><h2>Välistemperatuur</h2><div class="value outdoor" id="outdoor">-- °C</div></div>
+ <div class="card"><h2>Õhuniiskus</h2><div class="value" id="humidity">-- %</div></div>
+ <div class="card"><h2>Aku</h2><div class="value" id="battery">-- %</div></div>
 </div>
-
+<div class="panel">
+<h2>Temperatuuride ajalugu</h2>
+<div class="controls">
+<button type="button" data-hours="24" class="active">24 tundi</button><button type="button" data-hours="168">7 päeva</button><button type="button" data-hours="720">30 päeva</button><button type="button" data-hours="8760">365 päeva</button><button type="button" data-hours="all">Kogu ajalugu</button>
+</div>
+<div class="chart-container"><canvas id="temperatureChart" aria-label="Sise- ja välistemperatuuri graafik" role="img"></canvas></div>
+<div class="legend"><div class="legend-item"><span class="legend-color" style="background:#ef6c35"></span>Sisetemperatuur</div><div class="legend-item"><span class="legend-color" style="background:#2784d6"></span>Välistemperatuur</div></div>
+</div>
+<div class="panel"><h2>Valitud perioodi statistika</h2><div class="statistics">
+<div class="stat"><div class="stat-label">Keskmine sisetemperatuur</div><div class="stat-value" id="avgIndoor">--</div></div>
+<div class="stat"><div class="stat-label">Minimaalne sisetemperatuur</div><div class="stat-value" id="minIndoor">--</div></div>
+<div class="stat"><div class="stat-label">Maksimaalne sisetemperatuur</div><div class="stat-value" id="maxIndoor">--</div></div>
+<div class="stat"><div class="stat-label">Keskmine välistemperatuur</div><div class="stat-value" id="avgOutdoor">--</div></div>
+<div class="stat"><div class="stat-label">Sise- ja välistemperatuuri keskmine erinevus</div><div class="stat-value" id="difference">--</div></div>
+<div class="stat"><div class="stat-label">Mõõtmiste arv</div><div class="stat-value" id="count">0</div></div>
+</div></div>
+<div class="panel">
+<h2>⚡ Elektritarbimine</h2>
+<p class="muted">Eleringi kuupõhised CSV-failid. Päevane ja öine tarbimine kWh-des.</p>
+<div class="controls"><label for="energyMonth">Kuu:</label><select id="energyMonth" aria-label="Elektritarbimise kuu"><option value="">Laadin...</option></select></div>
+<div class="statistics energy-summary">
+<div class="stat"><div class="stat-label">Öine tarbimine</div><div class="stat-value" id="nightTotal">-- kWh</div></div>
+<div class="stat"><div class="stat-label">Päevane tarbimine</div><div class="stat-value" id="dayTotal">-- kWh</div></div>
+<div class="stat"><div class="stat-label">Kokku (andmetega päevad)</div><div class="stat-value" id="energyTotal">-- kWh</div></div>
+<div class="stat"><div class="stat-label">Andmetega päevade arv</div><div class="stat-value" id="energyDays">0</div></div>
+</div>
+<div class="chart-container"><canvas id="energyChart" aria-label="Päevase ja öise elektritarbimise tulpdiagramm" role="img"></canvas></div>
+<div class="legend"><div class="legend-item"><span class="legend-color" style="background:#5267bc;height:10px"></span>Öö</div><div class="legend-item"><span class="legend-color" style="background:#e7a13b;height:10px"></span>Päev</div></div>
+<p class="muted" id="energyStatus" aria-live="polite">Laadin elektriandmeid...</p>
+</div>
+<div class="info">Viimane mõõtmine: <span id="updated" aria-live="polite">Laadin andmeid...</span><br><br><span id="dataStatus" aria-live="polite"></span><br>Andmeallikad: Tuya Cloud API, Open-Meteo ja Eleringi CSV.<br>Temperatuuriandmeid kontrollitakse iga 5 minuti järel; uued mõõtmised sõltuvad andmekogujast.</div>
+</div>
 <script>
 "use strict";
-
-// ============================================================
-// SEADISTUSED
-// ============================================================
-
-const FIRST_YEAR = 2026;
-
-const DATA_DIRECTORY = "data";
-
-const TIMEZONE = "Europe/Tallinn";
-
-const indoorColor = "#ef6c35";
-const outdoorColor = "#2784d6";
-
-let measurements = [];
-let selectedHours = 24;
-
-
-// ============================================================
-// CSV PARSIMINE
-// ============================================================
-
-function parseCSV(text) {
-
-    const rows = [];
-
-    let row = [];
-    let field = "";
-    let quoted = false;
-
-    for (let i = 0; i < text.length; i++) {
-
-        const ch = text[i];
-
-        if (ch === '"') {
-
-            if (quoted && text[i + 1] === '"') {
-                field += '"';
-                i++;
-            } else {
-                quoted = !quoted;
-            }
-
-        } else if (ch === "," && !quoted) {
-
-            row.push(field);
-            field = "";
-
-        } else if ((ch === "\n" || ch === "\r") && !quoted) {
-
-            if (ch === "\r" && text[i + 1] === "\n") {
-                i++;
-            }
-
-            row.push(field);
-
-            if (row.some(value => value !== "")) {
-                rows.push(row);
-            }
-
-            row = [];
-            field = "";
-
-        } else {
-
-            field += ch;
-
-        }
-    }
-
-    row.push(field);
-
-    if (row.some(value => value !== "")) {
-        rows.push(row);
-    }
-
-    if (rows.length < 2) {
-        return [];
-    }
-
-    const headers = rows[0].map(
-        value => value.trim().replace(/^\uFEFF/, "")
-    );
-
-    return rows.slice(1).map(values => {
-
-        const obj = {};
-
-        headers.forEach((header, index) => {
-            obj[header] = values[index] ?? "";
-        });
-
-        return obj;
-    });
+const FIRST_YEAR=2026,DATA_DIRECTORY="data",TIMEZONE="Europe/Tallinn";
+const indoorColor="#ef6c35",outdoorColor="#2784d6";
+let measurements=[],selectedHours=24,energyMonths=new Map();
+const el=id=>document.getElementById(id);
+// CSV parser: handles quoted fields, BOM, CRLF and configurable delimiter.
+function parseCSV(text,delimiter=","){
+ const rows=[];let row=[],field="",quoted=false;
+ text=String(text).replace(/^\uFEFF/,"");
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}
+  else if(ch===delimiter&&!quoted){row.push(field);field="";}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
+  else field+=ch;
+ }
+ row.push(field);if(row.some(v=>v!==""))rows.push(row);
+ if(rows.length<2)return [];
+ const headers=rows[0].map(v=>v.trim());
+ return rows.slice(1).map(values=>Object.fromEntries(headers.map((h,i)=>[h,(values[i]??"").trim()])));
 }
-
-
-// ============================================================
-// NUMBRITE TEISENDAMINE
-// ============================================================
-
-function numberOrNull(value) {
-
-    if (value === null || value === undefined) {
-        return null;
-    }
-
-    const text = String(value)
-        .trim()
-        .replace(",", ".");
-
-    if (text === "") {
-        return null;
-    }
-
-    const number = Number(text);
-
-    return Number.isFinite(number) ? number : null;
+function numberOrNull(value){if(value===null||value===undefined||String(value).trim()==="")return null;const n=Number(String(value).trim().replace(",","."));return Number.isFinite(n)?n:null;}
+function parseDate(value){
+ const m=String(value).trim().match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);if(!m)return null;
+ const [year,month,day,hour,minute,second]=m.slice(1).map(Number);
+ if(month<1||month>12||day<1||day>new Date(Date.UTC(year,month,0)).getUTCDate()||hour>23||minute>59||second>59)return null;
+ const utcGuess=Date.UTC(year,month-1,day,hour,minute,second);
+ const formatter=new Intl.DateTimeFormat("en-GB",{timeZone:TIMEZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+ function localParts(t){const p=Object.fromEntries(formatter.formatToParts(new Date(t)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);}
+ let result=utcGuess-2*3600000;result+=utcGuess-localParts(result);const d=new Date(result);return Number.isFinite(d.getTime())?d:null;
 }
-
-
-// ============================================================
-// KUUPÄEVA PARSIMINE
-// ============================================================
-
-function parseDate(value) {
-
-    // CSV formaat: 2026-12-12 19:15:00
-    // Aeg on Eesti kohalik aeg.
-
-    const match = String(value).trim().match(
-        /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/
-    );
-
-    if (!match) {
-        return null;
-    }
-
-    const year = Number(match[1]);
-    const month = Number(match[2]);
-    const day = Number(match[3]);
-    const hour = Number(match[4]);
-    const minute = Number(match[5]);
-    const second = Number(match[6]);
-
-    if (
-        month < 1 || month > 12 ||
-        day < 1 || day > 31 ||
-        hour > 23 ||
-        minute > 59 ||
-        second > 59
-    ) {
-        return null;
-    }
-
-    const utcGuess = Date.UTC(
-        year,
-        month - 1,
-        day,
-        hour,
-        minute,
-        second
-    );
-
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: TIMEZONE,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23"
-    });
-
-    function localParts(timestamp) {
-
-        const parts = Object.fromEntries(
-            formatter
-                .formatToParts(new Date(timestamp))
-                .filter(part => part.type !== "literal")
-                .map(part => [
-                    part.type,
-                    Number(part.value)
-                ])
-        );
-
-        return Date.UTC(
-            parts.year,
-            parts.month - 1,
-            parts.day,
-            parts.hour,
-            parts.minute,
-            parts.second
-        );
-    }
-
-    let result = utcGuess - 2 * 3600000;
-
-    result += utcGuess - localParts(result);
-
-    const date = new Date(result);
-
-    return Number.isFinite(date.getTime())
-        ? date
-        : null;
+function formatTemperature(v){return v===null?"-- °C":v.toFixed(1)+" °C";}
+function formatPercent(v){return v===null?"-- %":v.toFixed(0)+" %";}
+function formatDate(d){return new Intl.DateTimeFormat("et-EE",{timeZone:TIMEZONE,day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d);}
+function currentYear(){return Number(new Intl.DateTimeFormat("en-GB",{timeZone:TIMEZONE,year:"numeric"}).format(new Date()));}
+async function fetchCSV(url){const r=await fetch(url+"?v="+Date.now(),{cache:"no-store"});if(r.status===404)return null;if(!r.ok)throw Error("HTTP "+r.status);return r.text();}
+async function loadMeasurements(){
+ const all=[];let loaded=0,failed=0;
+ for(let y=FIRST_YEAR;y<=currentYear();y++){
+  try{const text=await fetchCSV(`${DATA_DIRECTORY}/${y}.csv`);if(text===null)continue;loaded++;
+   for(const row of parseCSV(text)){const date=parseDate(row.MootmiseAeg);if(!date)continue;all.push({date,deviceId:row.DeviceID,temperature:numberOrNull(row.Temperatuur),humidity:numberOrNull(row.Ohuniiskus),battery:numberOrNull(row.Aku),outdoor:numberOrNull(row.ValisTemperatuur)});}
+  }catch(e){failed++;console.error(`Faili ${y}.csv laadimine ebaõnnestus`,e);}
+ }
+ if(failed&&all.length===0){el("dataStatus").textContent="Hoiatus: mõõtmisfailide laadimine ebaõnnestus.";el("dataStatus").classList.add("error");return;}
+ all.sort((a,b)=>a.date-b.date);measurements=all;
+ el("dataStatus").classList.toggle("error",failed>0);
+ el("dataStatus").textContent=all.length?`Laaditud ${all.length} mõõtmist ${loaded} CSV-failist.${failed?" Osa failide laadimine ebaõnnestus.":""}`:"Mõõtmisandmeid ei leitud. Kontrolli data/2026.csv faili.";
+ if(!all.length)el("updated").textContent="Mõõtmisandmeid ei leitud.";
+ updateDashboard();
 }
-
-
-// ============================================================
-// VORMINDAMINE
-// ============================================================
-
-function formatTemperature(value) {
-
-    return value === null
-        ? "-- °C"
-        : value.toFixed(1) + " °C";
+function updateCards(){
+ const last=measurements.at(-1);
+ el("temperature").textContent=formatTemperature(last?.temperature??null);
+ el("outdoor").textContent=formatTemperature(last?.outdoor??null);
+ el("humidity").textContent=formatPercent(last?.humidity??null);
+ el("battery").textContent=formatPercent(last?.battery??null);
+ if(last)el("updated").textContent=formatDate(last.date);
 }
-
-function formatPercent(value) {
-
-    return value === null
-        ? "-- %"
-        : value.toFixed(0) + " %";
+function getFilteredData(){return selectedHours==="all"?measurements:measurements.filter(r=>r.date.getTime()>=Date.now()-selectedHours*3600000);}
+function calculateStats(data){
+ const indoor=data.map(r=>r.temperature).filter(v=>v!==null),outdoor=data.map(r=>r.outdoor).filter(v=>v!==null);
+ const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+ const diffs=data.filter(r=>r.temperature!==null&&r.outdoor!==null).map(r=>r.temperature-r.outdoor);
+ el("avgIndoor").textContent=formatTemperature(avg(indoor));
+ el("minIndoor").textContent=formatTemperature(indoor.length?Math.min(...indoor):null);
+ el("maxIndoor").textContent=formatTemperature(indoor.length?Math.max(...indoor):null);
+ el("avgOutdoor").textContent=formatTemperature(avg(outdoor));
+ el("difference").textContent=formatTemperature(avg(diffs));
+ el("count").textContent=data.length.toLocaleString("et-EE");
 }
-
-function formatDate(date) {
-
-    return new Intl.DateTimeFormat("et-EE", {
-        timeZone: TIMEZONE,
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-    }).format(date);
+function setupCanvas(id){const canvas=el(id),container=canvas.parentElement,width=Math.max(300,container.clientWidth),height=container.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);return {ctx,width,height};}
+function emptyChart(ctx,width,height,message){ctx.fillStyle="#65758b";ctx.font="15px Arial";ctx.textAlign="center";ctx.fillText(message,width/2,height/2);}
+function drawChart(data){
+ const {ctx,width,height}=setupCanvas("temperatureChart"),p={left:55,right:20,top:25,bottom:55};
+ if(!data.length){emptyChart(ctx,width,height,"Valitud perioodil mõõtmised puuduvad.");return;}
+ const values=data.flatMap(r=>[r.temperature,r.outdoor]).filter(v=>v!==null);if(!values.length){emptyChart(ctx,width,height,"Temperatuuriandmed puuduvad.");return;}
+ const minY=Math.floor(Math.min(...values)-1),maxY=Math.max(minY+2,Math.ceil(Math.max(...values)+1)),minT=data[0].date.getTime(),maxT=data.at(-1).date.getTime(),range=Math.max(maxT-minT,1),pw=width-p.left-p.right,ph=height-p.top-p.bottom;
+ const x=d=>p.left+(d.getTime()-minT)/range*pw,y=v=>p.top+(maxY-v)/(maxY-minY)*ph;
+ ctx.font="12px Arial";ctx.textAlign="right";
+ for(let i=0;i<=5;i++){const v=minY+(maxY-minY)*i/5,yy=y(v);ctx.strokeStyle="#e4eaf2";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.left,yy);ctx.lineTo(width-p.right,yy);ctx.stroke();ctx.fillStyle="#65758b";ctx.fillText(v.toFixed(1)+"°",p.left-8,yy+4);}
+ ctx.textAlign="center";ctx.fillStyle="#65758b";const n=width<500?3:5;
+ for(let i=0;i<n;i++){const r=i/(n-1),stamp=minT+r*range;ctx.fillText(new Intl.DateTimeFormat("et-EE",{timeZone:TIMEZONE,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(stamp)),p.left+r*pw,height-20);}
+ function line(field,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";let started=false;data.forEach(r=>{const v=r[field];if(v===null){started=false;return;}if(!started){ctx.moveTo(x(r.date),y(v));started=true;}else ctx.lineTo(x(r.date),y(v));});ctx.stroke();if(data.length===1&&data[0][field]!==null){ctx.beginPath();ctx.arc(x(data[0].date),y(data[0][field]),4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}}
+ line("temperature",indoorColor);line("outdoor",outdoorColor);
 }
-
-
-// ============================================================
-// ANDMETE LAADIMINE
-// ============================================================
-
-async function loadMeasurements() {
-
-    const currentYear = Number(
-        new Intl.DateTimeFormat("en-GB", {
-            timeZone: TIMEZONE,
-            year: "numeric"
-        }).format(new Date())
-    );
-
-    const allRows = [];
-
-    let loadedFiles = 0;
-    let failedFiles = 0;
-
-    for (
-        let year = FIRST_YEAR;
-        year <= currentYear;
-        year++
-    ) {
-
-        const url =
-            `${DATA_DIRECTORY}/${year}.csv?v=${Date.now()}`;
-
-        try {
-
-            const response = await fetch(url, {
-                cache: "no-store"
-            });
-
-            if (response.status === 404) {
-                continue;
-            }
-
-            if (!response.ok) {
-                throw new Error(
-                    `HTTP ${response.status}`
-                );
-            }
-
-            const text = await response.text();
-
-            const rows = parseCSV(text);
-
-            loadedFiles++;
-
-            for (const row of rows) {
-
-                const date = parseDate(
-                    row.MootmiseAeg
-                );
-
-                if (!date) {
-                    console.warn(
-                        "Vigane mõõtmise kuupäev:",
-                        row.MootmiseAeg
-                    );
-                    continue;
-                }
-
-                allRows.push({
-                    date: date,
-                    deviceId: row.DeviceID,
-                    temperature: numberOrNull(
-                        row.Temperatuur
-                    ),
-                    humidity: numberOrNull(
-                        row.Ohuniiskus
-                    ),
-                    battery: numberOrNull(
-                        row.Aku
-                    ),
-                    outdoor: numberOrNull(
-                        row.ValisTemperatuur
-                    )
-                });
-            }
-
-        } catch (error) {
-
-            failedFiles++;
-
-            console.error(
-                `Faili ${year}.csv laadimine ebaõnnestus:`,
-                error
-            );
-        }
-    }
-
-    // Kui võrguühendus ebaõnnestub, säilitame
-    // varem edukalt laaditud mõõtmised.
-
-    if (failedFiles > 0 && allRows.length === 0) {
-
-        document.getElementById("dataStatus").textContent =
-            "Hoiatus: mõõtmisfailide laadimine ebaõnnestus.";
-
-        document.getElementById("dataStatus")
-            .classList.add("error");
-
-        return;
-    }
-
-    allRows.sort(
-        (a, b) => a.date.getTime() - b.date.getTime()
-    );
-
-    measurements = allRows;
-
-    const statusElement =
-        document.getElementById("dataStatus");
-
-    statusElement.classList.remove("error");
-
-    if (measurements.length === 0) {
-
-        document.getElementById("updated").textContent =
-            "Mõõtmisandmeid ei leitud.";
-
-        statusElement.textContent =
-            "Kontrolli, kas Tuya-Dashboard/data/2026.csv on olemas.";
-
-        updateDashboard();
-
-        return;
-    }
-
-    statusElement.textContent =
-        `Laaditud ${measurements.length} mõõtmist ` +
-        `${loadedFiles} CSV-failist.`;
-
-    if (failedFiles > 0) {
-        statusElement.textContent +=
-            " Osa failide laadimine ebaõnnestus.";
-        statusElement.classList.add("error");
-    }
-
-    updateDashboard();
+function updateDashboard(){updateCards();const data=getFilteredData();calculateStats(data);drawChart(data);}
+// Electricity CSVs: data/elekter_MM_YYYY.csv. Empty != zero; preserve incomplete days.
+async function loadEnergy(){
+ const found=new Map();let failures=0;
+ const now=new Date(),todayParts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:TIMEZONE,year:"numeric",month:"2-digit"}).formatToParts(now).filter(p=>p.type!=="literal").map(p=>[p.type,Number(p.value)]));
+ const requests=[];
+ for(let y=FIRST_YEAR;y<=todayParts.year;y++)for(let m=1;m<=(y===todayParts.year?todayParts.month:12);m++)requests.push({y,m,key:`${y}-${String(m).padStart(2,"0")}`});
+ const results=await Promise.all(requests.map(async item=>{
+  const file=`elekter_${String(item.m).padStart(2,"0")}_${item.y}.csv`;
+  try{const text=await fetchCSV(`${DATA_DIRECTORY}/${file}`);return {...item,file,text};}catch(e){console.error(file,e);return {...item,file,error:e};}
+ }));
+ for(const item of results){if(item.error){failures++;continue;}if(item.text===null)continue;
+  const maxDay=new Date(Date.UTC(item.y,item.m,0)).getUTCDate(),days=[];
+  for(const row of parseCSV(item.text,";")){
+   const day=Number(row.Periood);if(!Number.isInteger(day)||day<1||day>maxDay)continue;
+   const night=numberOrNull(row["Öö tarbimine (kWh)"]),daytime=numberOrNull(row["Päeva tarbimine (kWh)"]);
+   days.push({day,night,daytime,total:night===null&&daytime===null?null:(night??0)+(daytime??0)});
+  }
+  days.sort((a,b)=>a.day-b.day);found.set(item.key,{...item,days});
+ }
+ if(failures&&found.size===0){el("energyStatus").textContent="Elektriandmete laadimine ebaõnnestus; proovin hiljem uuesti.";el("energyStatus").classList.add("error");return;}
+ const previous=el("energyMonth").value;energyMonths=found;const select=el("energyMonth");select.replaceChildren();
+ const keys=[...found.keys()].sort().reverse();
+ for(const key of keys){const [y,m]=key.split("-");const option=document.createElement("option");option.value=key;option.textContent=new Intl.DateTimeFormat("et-EE",{month:"long",year:"numeric"}).format(new Date(Date.UTC(Number(y),Number(m)-1,1)));select.append(option);}
+ if(keys.length)select.value=found.has(previous)?previous:keys[0];else{const option=document.createElement("option");option.value="";option.textContent="Faile ei leitud";select.append(option);}
+ renderEnergy();if(failures){el("energyStatus").textContent+=" Osa failide laadimine ebaõnnestus.";el("energyStatus").classList.add("error");}else el("energyStatus").classList.remove("error");
 }
-
-
-// ============================================================
-// KAARTIDE UUENDAMINE
-// ============================================================
-
-function updateCards() {
-
-    if (measurements.length === 0) {
-
-        document.getElementById("temperature").textContent =
-            "-- °C";
-
-        document.getElementById("outdoor").textContent =
-            "-- °C";
-
-        document.getElementById("humidity").textContent =
-            "-- %";
-
-        document.getElementById("battery").textContent =
-            "-- %";
-
-        return;
-    }
-
-    const last =
-        measurements[measurements.length - 1];
-
-    document.getElementById("temperature").textContent =
-        formatTemperature(last.temperature);
-
-    document.getElementById("outdoor").textContent =
-        formatTemperature(last.outdoor);
-
-    document.getElementById("humidity").textContent =
-        formatPercent(last.humidity);
-
-    document.getElementById("battery").textContent =
-        formatPercent(last.battery);
-
-    document.getElementById("updated").textContent =
-        formatDate(last.date);
+function kwh(v){return v===null?"-- kWh":v.toLocaleString("et-EE",{minimumFractionDigits:2,maximumFractionDigits:2})+" kWh";}
+function renderEnergy(){
+ const month=energyMonths.get(el("energyMonth").value),days=month?.days??[];
+ const sum=field=>{const a=days.map(r=>r[field]).filter(v=>v!==null);return a.length?a.reduce((s,v)=>s+v,0):null;};
+ el("nightTotal").textContent=kwh(sum("night"));el("dayTotal").textContent=kwh(sum("daytime"));el("energyTotal").textContent=kwh(sum("total"));
+ const complete=days.filter(r=>r.total!==null).length;el("energyDays").textContent=String(complete);
+ el("energyStatus").textContent=month?`Fail: ${month.file}. Andmetega päevi: ${complete}. Null tähendab nulltarbimist. Kui üks tariif on tühi, arvestatakse selle väärtuseks 0; mõlema tühja lahtriga päev jäetakse välja.`:"Elektri CSV-faile ei leitud kaustast data. Lisa näiteks elekter_12_2026.csv.";
+ drawEnergy(days);
 }
-
-
-// ============================================================
-// PERIOODI VALIK
-// ============================================================
-
-function getFilteredData() {
-
-    if (selectedHours === "all") {
-        return measurements;
-    }
-
-    const cutoff =
-        Date.now() - selectedHours * 3600000;
-
-    return measurements.filter(
-        row => row.date.getTime() >= cutoff
-    );
+function drawEnergy(days){
+ const {ctx,width,height}=setupCanvas("energyChart"),p={left:55,right:16,top:25,bottom:45};
+ const usable=days.filter(r=>r.night!==null||r.daytime!==null);
+ if(!usable.length){emptyChart(ctx,width,height,"Elektritarbimise andmed puuduvad.");return;}
+ const maxDay=Math.max(...days.map(r=>r.day)),maxY=Math.max(1,...usable.map(r=>(r.night??0)+(r.daytime??0)))*1.15,pw=width-p.left-p.right,ph=height-p.top-p.bottom;
+ const y=v=>p.top+ph-v/maxY*ph;ctx.font="12px Arial";ctx.textAlign="right";
+ for(let i=0;i<=4;i++){const val=maxY*i/4,yy=y(val);ctx.strokeStyle="#e4eaf2";ctx.beginPath();ctx.moveTo(p.left,yy);ctx.lineTo(width-p.right,yy);ctx.stroke();ctx.fillStyle="#65758b";ctx.fillText(val.toFixed(1),p.left-8,yy+4);}
+ const slot=pw/maxDay,bw=Math.max(2,slot*.7);ctx.textAlign="center";
+ for(const row of days){const x=p.left+(row.day-.5)*slot,night=row.night??0,daytime=row.daytime??0;
+  if(row.night!==null){ctx.fillStyle="#5267bc";ctx.fillRect(x-bw/2,y(night),bw,ph+p.top-y(night));}
+  if(row.daytime!==null){ctx.fillStyle="#e7a13b";ctx.fillRect(x-bw/2,y(night+daytime),bw,y(night)-y(night+daytime));}
+  if(row.day===1||row.day===maxDay||row.day%5===0){ctx.fillStyle="#65758b";ctx.fillText(String(row.day),x,height-17);}
+ }
 }
-
-
-// ============================================================
-// STATISTIKA
-// ============================================================
-
-function calculateStats(data) {
-
-    const indoor = data
-        .map(row => row.temperature)
-        .filter(value => value !== null);
-
-    const outdoor = data
-        .map(row => row.outdoor)
-        .filter(value => value !== null);
-
-    function average(values) {
-
-        if (!values.length) {
-            return null;
-        }
-
-        return values.reduce(
-            (sum, value) => sum + value,
-            0
-        ) / values.length;
-    }
-
-    function minimum(values) {
-        return values.length
-            ? Math.min(...values)
-            : null;
-    }
-
-    function maximum(values) {
-        return values.length
-            ? Math.max(...values)
-            : null;
-    }
-
-    const pairedDifferences = data
-        .filter(
-            row =>
-                row.temperature !== null &&
-                row.outdoor !== null
-        )
-        .map(
-            row => row.temperature - row.outdoor
-        );
-
-    const stats = {
-        avgIndoor: average(indoor),
-        minIndoor: minimum(indoor),
-        maxIndoor: maximum(indoor),
-        avgOutdoor: average(outdoor),
-        difference: average(pairedDifferences)
-    };
-
-    document.getElementById("avgIndoor").textContent =
-        formatTemperature(stats.avgIndoor);
-
-    document.getElementById("minIndoor").textContent =
-        formatTemperature(stats.minIndoor);
-
-    document.getElementById("maxIndoor").textContent =
-        formatTemperature(stats.maxIndoor);
-
-    document.getElementById("avgOutdoor").textContent =
-        formatTemperature(stats.avgOutdoor);
-
-    document.getElementById("difference").textContent =
-        formatTemperature(stats.difference);
-
-    document.getElementById("count").textContent =
-        data.length.toLocaleString("et-EE");
-}
-
-
-// ============================================================
-// GRAAFIK
-// ============================================================
-
-function drawChart(data) {
-
-    const canvas =
-        document.getElementById("temperatureChart");
-
-    const container = canvas.parentElement;
-
-    const width = Math.max(
-        300,
-        container.clientWidth
-    );
-
-    const height = container.clientHeight;
-
-    const dpr = window.devicePixelRatio || 1;
-
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-
-    const ctx = canvas.getContext("2d");
-
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, width, height);
-
-    const padding = {
-        left: 55,
-        right: 20,
-        top: 25,
-        bottom: 55
-    };
-
-    const plotWidth =
-        width - padding.left - padding.right;
-
-    const plotHeight =
-        height - padding.top - padding.bottom;
-
-    if (!data.length) {
-
-        ctx.fillStyle = "#65758b";
-        ctx.font = "15px Arial";
-        ctx.textAlign = "center";
-
-        ctx.fillText(
-            "Valitud perioodil mõõtmised puuduvad.",
-            width / 2,
-            height / 2
-        );
-
-        return;
-    }
-
-    const values = data
-        .flatMap(row => [
-            row.temperature,
-            row.outdoor
-        ])
-        .filter(value => value !== null);
-
-    if (!values.length) {
-        return;
-    }
-
-    let minY = Math.floor(
-        Math.min(...values) - 1
-    );
-
-    let maxY = Math.ceil(
-        Math.max(...values) + 1
-    );
-
-    if (maxY <= minY) {
-        maxY = minY + 2;
-    }
-
-    const minTime =
-        data[0].date.getTime();
-
-    const maxTime =
-        data[data.length - 1].date.getTime();
-
-    const timeRange = Math.max(
-        maxTime - minTime,
-        1
-    );
-
-    function xPosition(date) {
-
-        return padding.left +
-            (
-                (date.getTime() - minTime) /
-                timeRange
-            ) * plotWidth;
-    }
-
-    function yPosition(value) {
-
-        return padding.top +
-            (
-                (maxY - value) /
-                (maxY - minY)
-            ) * plotHeight;
-    }
-
-    // Horisontaalsed abijooned
-
-    ctx.font = "12px Arial";
-    ctx.textAlign = "right";
-
-    for (let i = 0; i <= 5; i++) {
-
-        const value =
-            minY + (maxY - minY) * i / 5;
-
-        const y = yPosition(value);
-
-        ctx.strokeStyle = "#e4eaf2";
-        ctx.lineWidth = 1;
-
-        ctx.beginPath();
-        ctx.moveTo(padding.left, y);
-        ctx.lineTo(width - padding.right, y);
-        ctx.stroke();
-
-        ctx.fillStyle = "#65758b";
-
-        ctx.fillText(
-            value.toFixed(1) + "°",
-            padding.left - 8,
-            y + 4
-        );
-    }
-
-    // Ajatelg
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#65758b";
-
-    const tickCount = width < 500 ? 3 : 5;
-
-    for (let i = 0; i < tickCount; i++) {
-
-        const ratio =
-            i / (tickCount - 1);
-
-        const timestamp =
-            minTime + ratio * timeRange;
-
-        const x =
-            padding.left + ratio * plotWidth;
-
-        const label = new Intl.DateTimeFormat(
-            "et-EE",
-            {
-                timeZone: TIMEZONE,
-                day: "2-digit",
-                month: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit"
-            }
-        ).format(new Date(timestamp));
-
-        ctx.fillText(
-            label,
-            x,
-            height - 20
-        );
-    }
-
-    // Temperatuurijooned
-
-    function drawLine(field, color) {
-
-        ctx.beginPath();
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.5;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-
-        let started = false;
-
-        data.forEach(row => {
-
-            const value = row[field];
-
-            if (value === null) {
-                started = false;
-                return;
-            }
-
-            const x = xPosition(row.date);
-            const y = yPosition(value);
-
-            if (!started) {
-                ctx.moveTo(x, y);
-                started = true;
-            } else {
-                ctx.lineTo(x, y);
-            }
-        });
-
-        ctx.stroke();
-
-        // Üksiku mõõtmise korral näitame punkti.
-
-        if (
-            data.length === 1 &&
-            data[0][field] !== null
-        ) {
-
-            ctx.beginPath();
-
-            ctx.arc(
-                xPosition(data[0].date),
-                yPosition(data[0][field]),
-                4,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle = color;
-            ctx.fill();
-        }
-    }
-
-    drawLine("temperature", indoorColor);
-    drawLine("outdoor", outdoorColor);
-}
-
-
-// ============================================================
-// DASHBOARDI UUENDAMINE
-// ============================================================
-
-function updateDashboard() {
-
-    updateCards();
-
-    const filtered = getFilteredData();
-
-    calculateStats(filtered);
-
-    drawChart(filtered);
-}
-
-
-// ============================================================
-// PERIOODINUPUD
-// ============================================================
-
-document.querySelectorAll("[data-hours]").forEach(
-    button => {
-
-        button.addEventListener("click", () => {
-
-            document.querySelectorAll("[data-hours]")
-                .forEach(item => {
-                    item.classList.remove("active");
-                });
-
-            button.classList.add("active");
-
-            selectedHours =
-                button.dataset.hours === "all"
-                    ? "all"
-                    : Number(button.dataset.hours);
-
-            updateDashboard();
-        });
-    }
-);
-
-
-// ============================================================
-// KÄIVITAMINE
-// ============================================================
-
-loadMeasurements();
-
-window.addEventListener("resize", () => {
-    updateDashboard();
-});
-
-// Uuendame CSV-andmeid iga 5 minuti järel.
-
-setInterval(
-    loadMeasurements,
-    5 * 60 * 1000
-);
-
+document.querySelectorAll("[data-hours]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-hours]").forEach(b=>b.classList.remove("active"));button.classList.add("active");selectedHours=button.dataset.hours==="all"?"all":Number(button.dataset.hours);updateDashboard();}));
+el("energyMonth").addEventListener("change",renderEnergy);
+window.addEventListener("resize",()=>{updateDashboard();renderEnergy();});
+loadMeasurements();loadEnergy();
+setInterval(loadMeasurements,5*60*1000);
+setInterval(loadEnergy,30*60*1000);
 </script>
-
 </body>
 </html>
